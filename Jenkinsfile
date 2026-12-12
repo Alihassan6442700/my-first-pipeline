@@ -1,21 +1,41 @@
 pipeline {
     agent any
 
+    environment {
+        APP_NAME = 'devops-ci-lab'
+        BUILD_DIR = 'dist'
+    }
+
     stages {
-        stage('Checkout') {
+        stage('Validate Files') {
             steps {
-                echo 'Code pulled from Git successfully!'
+                sh '''
+                    test -f index.html
+                    grep -q "Build Verified by Jenkins" index.html
+                    echo "HTML validation passed."
+                '''
             }
         }
-        stage('Build') {
+        stage('Package Artifact') {
             steps {
-                sh 'echo "Running build step..." && uname -a'
+                sh '''
+                    rm -rf ${BUILD_DIR}
+                    mkdir -p ${BUILD_DIR}
+                    cp index.html ${BUILD_DIR}/
+                    tar -czf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C ${BUILD_DIR} .
+                    ls -lh ${APP_NAME}-${BUILD_NUMBER}.tar.gz
+                '''
             }
         }
-        stage('Test') {
-            steps {
-                sh 'echo "All basic checks passed!"'
-            }
+    }
+
+    post {
+        success {
+            archiveArtifacts artifacts: '*.tar.gz', fingerprint: true
+            echo "Archived ${APP_NAME}-${BUILD_NUMBER}.tar.gz successfully!"
+        }
+        failure {
+            echo "Pipeline failed! Check the failing shell command above."
         }
     }
 }
