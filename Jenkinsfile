@@ -27,20 +27,31 @@ pipeline {
                     mkdir -p smoke-test
                 tar -xzf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C smoke-test
                 test -f smoke-test/index.html
-                rm -rf smoke-test
+                rm -rf smoke-tesst
                 echo "Artifact smoke test passed."
+                '''
+            }  
+    }
+      stage('Container Smoke Test') {
+        steps {
+            sh '''
+                CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
+                docker run -d --name ${CONTAINER_NAME} -p 8081:80 ${APP_NAME}:${BUILD_NUMBER}
+                sleep 2
+                curl -sf http://localhost:8081 | grep -q "Version: 1.0"
+                docker stop ${CONTAINER_NAME}
+                docker rm ${CONTAINER_NAME}
+            '''
+        }
+        post {
+            always {
+                sh '''
+                    CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
+                    docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
                 '''
             }
         }
-        stage('Build Docker Image') {
-            steps {
-                sh '''
-                    docker build -t ${APP_NAME}:${BUILD_NUMBER} .
-                    docker images | grep ${APP_NAME}
-                '''
-            }
-        } 
-    }
+    }      
 
     post {
         success {
