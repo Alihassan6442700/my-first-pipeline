@@ -1,9 +1,10 @@
+
 pipeline {
     agent any
 
     environment {
-        APP_NAME = 'devops-ci-lab'
-        BUILD_DIR = 'dist'
+        APP_NAME = "devops-ci-lab"
+        BUILD_DIR = "dist"
     }
 
     stages {
@@ -16,14 +17,33 @@ pipeline {
                 '''
             }
         }
+
         stage('Package Artifact') {
             steps {
                 sh '''
+                    rm -rf ${BUILD_DIR}
+                    mkdir -p ${BUILD_DIR}
+                    cp index.html ${BUILD_DIR}/
+                    tar -czf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C ${BUILD_DIR} .
+                    ls -lh ${APP_NAME}-${BUILD_NUMBER}.tar.gz
+                    mkdir -p smoke-test
+                    tar -xzf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C smoke-test
+                    test -f smoke-test/index.html
                     rm -rf smoke-test
-                echo "Artifact smoke test passed."
+                    echo "Artifact smoke test passed."
                 '''
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build -t ${APP_NAME}:${BUILD_NUMBER} .
+                    docker images | grep ${APP_NAME}
+                '''
+            }
+        }
+
         stage('Container Smoke Test') {
             steps {
                 sh '''
