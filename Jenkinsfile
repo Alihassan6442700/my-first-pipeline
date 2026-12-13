@@ -11,7 +11,7 @@ pipeline {
             steps {
                 sh '''
                     test -f index.html
-                    grep -q "Build Verified by Jenkins" index.html
+                    grep -q "Version: 1.0" index.html
                     echo "HTML validation passed."
                 '''
             }
