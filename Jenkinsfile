@@ -24,6 +24,11 @@ pipeline {
                     cp index.html ${BUILD_DIR}/
                     tar -czf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C ${BUILD_DIR} .
                     ls -lh ${APP_NAME}-${BUILD_NUMBER}.tar.gz
+                    mkdir -p smoke-test
+                tar -xzf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C smoke-test
+                test -f smoke-test/index.html
+                rm -rf smoke-test
+                echo "Artifact smoke test passed."
                 '''
             }
         }
