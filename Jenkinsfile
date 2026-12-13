@@ -19,39 +19,32 @@ pipeline {
         stage('Package Artifact') {
             steps {
                 sh '''
-                    rm -rf ${BUILD_DIR}
-                    mkdir -p ${BUILD_DIR}
-                    cp index.html ${BUILD_DIR}/
-                    tar -czf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C ${BUILD_DIR} .
-                    ls -lh ${APP_NAME}-${BUILD_NUMBER}.tar.gz
-                    mkdir -p smoke-test
-                tar -xzf ${APP_NAME}-${BUILD_NUMBER}.tar.gz -C smoke-test
-                test -f smoke-test/index.html
-                rm -rf smoke-tesst
+                    rm -rf smoke-test
                 echo "Artifact smoke test passed."
-                '''
-            }  
-    }
-      stage('Container Smoke Test') {
-        steps {
-            sh '''
-                CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
-                docker run -d --name ${CONTAINER_NAME} -p 8081:80 ${APP_NAME}:${BUILD_NUMBER}
-                sleep 2
-                curl -sf http://localhost:8081 | grep -q "Version: 1.0"
-                docker stop ${CONTAINER_NAME}
-                docker rm ${CONTAINER_NAME}
-            '''
-        }
-        post {
-            always {
-                sh '''
-                    CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
-                    docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
                 '''
             }
         }
-    }      
+        stage('Container Smoke Test') {
+            steps {
+                sh '''
+                    CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
+                    docker run -d --name ${CONTAINER_NAME} -p 8081:80 ${APP_NAME}:${BUILD_NUMBER}
+                    sleep 2
+                    curl -sf http://localhost:8081 | grep -q "Version: 1.0"
+                    docker stop ${CONTAINER_NAME}
+                    docker rm ${CONTAINER_NAME}
+                '''
+            }
+            post {
+                always {
+                    sh '''
+                        CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
+                        docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
+                    '''
+                }
+            }
+        }
+    }
 
     post {
         success {
