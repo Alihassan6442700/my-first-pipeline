@@ -32,6 +32,14 @@ pipeline {
                 '''
             }
         }
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build -t ${APP_NAME}:${BUILD_NUMBER} .
+                    docker images | grep ${APP_NAME}
+                '''
+            }
+        } 
     }
 
     post {
