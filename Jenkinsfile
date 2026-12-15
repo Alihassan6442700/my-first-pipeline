@@ -82,8 +82,8 @@ pipeline {
                 }
             }
         }
-    }
-      stage('Deploy Live Container') {
+
+        stage('Deploy Live Container') {
             steps {
                 sh '''
                     LIVE_CONTAINER="devops-ci-lab-live"
@@ -96,6 +96,8 @@ pipeline {
                 '''
             }
         }
+    }
+
     post {
         success {
             archiveArtifacts artifacts: "devops-ci-lab-${BUILD_NUMBER}.tar.gz", fingerprint: true
@@ -103,4 +105,3 @@ pipeline {
         }
     }
 }
-         
