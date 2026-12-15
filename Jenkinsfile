@@ -83,7 +83,19 @@ pipeline {
             }
         }
     }
-
+      stage('Deploy Live Container') {
+            steps {
+                sh '''
+                    LIVE_CONTAINER="devops-ci-lab-live"
+                    docker stop ${LIVE_CONTAINER} || true
+                    docker rm ${LIVE_CONTAINER} || true
+                    docker run -d --name ${LIVE_CONTAINER} -p 8081:80 ${DOCKER_REPO}:${BUILD_NUMBER}
+                    sleep 2
+                    curl -sf http://localhost:8081 | grep -q "Version: 1.0"
+                    echo "Live container deployed on http://localhost:8081"
+                '''
+            }
+        }
     post {
         success {
             archiveArtifacts artifacts: "devops-ci-lab-${BUILD_NUMBER}.tar.gz", fingerprint: true
