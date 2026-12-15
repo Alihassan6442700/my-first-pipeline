@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -43,30 +42,18 @@ pipeline {
                 '''
             }
         }
-        
-       stage('Container Smoke Test') {
-        steps {
-            sh '''
-                CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
-                docker run -d --name ${CONTAINER_NAME} ${APP_NAME}:${BUILD_NUMBER}
-                sleep 2
-                CONTAINER_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ${CONTAINER_NAME})
-                curl -sf "http://${CONTAINER_IP}:80" | grep -q "Version: 1.0"
-                docker stop ${CONTAINER_NAME}
-                docker rm ${CONTAINER_NAME}
-            '''
-        }
-        post {
-            always {
+
+        stage('Container Smoke Test') {
+            steps {
                 sh '''
                     CONTAINER_NAME="smoke-devops-ci-lab-${BUILD_NUMBER}"
-                    docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
+                    docker run -d --name ${CONTAINER_NAME} ${APP_NAME}:${BUILD_NUMBER}
+                    sleep 2
+                    CONTAINER_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ${CONTAINER_NAME})
+                    curl -sf "http://${CONTAINER_IP}:80" | grep -q "Version: 1.0"
+                    docker stop ${CONTAINER_NAME}
+                    docker rm ${CONTAINER_NAME}
                 '''
-            }
-        }
-    }
-        
-               
             }
             post {
                 always {
