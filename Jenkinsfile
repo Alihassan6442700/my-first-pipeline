@@ -91,12 +91,14 @@ pipeline {
                     docker rm ${LIVE_CONTAINER} || true
                     docker run -d --name ${LIVE_CONTAINER} -p 8081:80 ${DOCKER_REPO}:${BUILD_NUMBER}
                     sleep 2
-                    curl -sf http://localhost:8081 | grep -q "Version: 1.0"
-                    echo "Live container deployed on http://localhost:8081"
+                    LIVE_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ${LIVE_CONTAINER})
+                    curl -sf http://${LIVE_IP}:80 | grep -q "Version: 1.0"
+                    echo "Live container deployed on http://localhost:8081 (IP: ${LIVE_IP})"
                 '''
             }
         }
-    }
+      
+     }
 
     post {
         success {
