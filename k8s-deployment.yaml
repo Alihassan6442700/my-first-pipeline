@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-ci-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devops-ci-lab
+  template:
+    metadata:
+      labels:
+        app: devops-ci-lab
+    spec:
+      containers:
+        - name: web
+          image: ali280221/devops-ci-lab:latest
+          ports:
+            - containerPort: 80
