@@ -27,8 +27,8 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     sh '''
                         echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                        docker build -t ${DOCKER_IMAGE}:${env.BUILD_NUMBER} -t ${DOCKER_IMAGE}:latest .
-                        docker push ${DOCKER_IMAGE}:${env.BUILD_NUMBER}
+                        docker build -t ${DOCKER_IMAGE}:${BUILD_NUMBER} -t ${DOCKER_IMAGE}:latest .
+                        docker push ${DOCKER_IMAGE}:${BUILD_NUMBER}
                         docker push ${DOCKER_IMAGE}:latest
                     '''
                 }
@@ -39,7 +39,7 @@ pipeline {
             steps {
                 sh '''
                     kubectl apply -f k8s-deployment.yaml
-                    kubectl set image deployment/devops-ci-lab web=${DOCKER_IMAGE}:${env.BUILD_NUMBER}
+                    kubectl set image deployment/devops-ci-lab web=${DOCKER_IMAGE}:${BUILD_NUMBER}
                     kubectl rollout status deployment/devops-ci-lab --timeout=120s
                 '''
             }
