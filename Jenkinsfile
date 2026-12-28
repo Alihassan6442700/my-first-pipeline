@@ -55,7 +55,7 @@ pipeline {
             '''
         }
         cleanup {
-            sh 'echo "Pipeline finished with status: ${currentBuild.currentResult}"'
+            echo "Pipeline finished with status: ${currentBuild.currentResult}"
         }
     }
 }
