@@ -38,11 +38,24 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                 sh '''
+                    kubectl apply --dry-run=client -f k8s-deployment.yaml
                     kubectl apply -f k8s-deployment.yaml
                     kubectl set image deployment/devops-ci-lab web=${DOCKER_IMAGE}:${BUILD_NUMBER}
                     kubectl rollout status deployment/devops-ci-lab --timeout=120s
                 '''
             }
+        }
+    }
+
+    post {
+        failure {
+            sh '''
+                kubectl get pods -l app=devops-ci-lab -o wide || true
+                kubectl rollout history deployment/devops-ci-lab || true
+            '''
+        }
+        cleanup {
+            sh 'echo "Pipeline finished with status: ${currentBuild.currentResult}"'
         }
     }
 }
